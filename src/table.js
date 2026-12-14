@@ -101,7 +101,7 @@ function createChair(woodMat, cushionMat) {
 }
 
 /** テーブル・椅子・床を含むグループを返す。 */
-export function createTable() {
+export function createTable(seats = SEAT_COUNT) {
   const group = new THREE.Group();
   group.name = 'table';
 
@@ -149,10 +149,11 @@ export function createTable() {
   group.add(floor);
 
   // 椅子（各席）
-  for (let i = 0; i < SEAT_COUNT; i++) {
+  for (let i = 0; i < seats; i++) {
     const chair = createChair(woodMat, cushionMat);
-    chair.position.copy(seatPoint(i, SEAT_DISTANCE));
-    chair.rotation.y = seatAngle(i);
+    const angle = i * 2 * Math.PI / seats;
+    chair.position.set(Math.sin(angle) * SEAT_DISTANCE, 0, Math.cos(angle) * SEAT_DISTANCE);
+    chair.rotation.y = angle;
     group.add(chair);
   }
 

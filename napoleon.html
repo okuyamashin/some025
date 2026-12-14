@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ナポレオン｜5人対戦</title>
+<style>
+  :root { --bg:#092d27; --felt:#20614b; --panel:#fffdf8; --text:#1d1d1f; --muted:#6b6b70; --line:#d8d3c8; --accent:#165947; --gold:#f2c14e; --red:#c8323c; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:#eef5f0; font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  header { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:10px 16px; background:rgba(0,0,0,.25); }
+  header h1 { font-size:16px; margin:0 10px 0 0; }
+  header label { font-size:13px; display:flex; align-items:center; gap:6px; }
+  button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--text); cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button:disabled { opacity:.45; cursor:default; }
+  button.sel { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.big { font-size:16px; padding:10px 18px; }
+  #info { font-size:13px; margin-left:auto; display:flex; gap:14px; flex-wrap:wrap; }
+  #info b { color:var(--gold); }
+
+  .wrap { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:12px; padding:12px 16px; }
+  @media (max-width:1060px) { .wrap { grid-template-columns:1fr; } }
+  #table { position:relative; background:radial-gradient(ellipse at center, var(--felt), #103f33 80%); border-radius:18px; min-height:max(730px,calc(100svh - 100px)); box-shadow:inset 0 0 40px rgba(0,0,0,.4); }
+
+  .seat { position:absolute; transform:translate(-50%,-50%); text-align:center; }
+  .seat .name { font-size:13px; padding:3px 10px; border-radius:999px; background:rgba(0,0,0,.35); display:inline-block; margin-bottom:6px; white-space:nowrap; }
+  .seat.turn .name { background:var(--gold); color:#222; }
+  .seat .role { font-size:11px; margin-left:4px; }
+  .seat .pics { font-size:12px; opacity:.9; margin-top:4px; }
+  .seat .bidmsg { font-size:13px; color:var(--gold); min-height:1.2em; }
+  .hand { display:flex; justify-content:center; }
+  .hand { --size:clamp(60px,6.5vw,93px); --span:min(90vw, 1000px); }
+  .hand .card + .card { margin-left:min(3px,calc((var(--span) - var(--size)) / var(--gaps) - var(--size))); }
+  .seat:not(.me) .hand { --size:38px; --span:clamp(110px,13vw,184px); }
+  .card { width:var(--size,75px); height:auto; aspect-ratio:63/88; border-radius:7%; box-shadow:0 2px 5px #001e1b88; flex:none; position:relative; user-select:none; }
+  .seat.me .card:hover, .seat:not(.me) .card:not(.back):hover { z-index:2; transform:translateY(-8px); }
+  .card.pick { cursor:pointer; }
+  .card.pick:hover { transform:translateY(-4px); }
+  .card.chosen { transform:translateY(-12px); outline:3px solid var(--gold); }
+  .card.adjmark { outline:3px solid #ff7ad9; }
+
+  #trickmsg { position:absolute; left:50%; top:calc(46% + 135px); transform:translateX(-50%); font-size:14px; color:var(--gold); white-space:nowrap; }
+
+  #dialog { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); background:var(--panel); color:var(--text); border-radius:14px; padding:16px 18px;
+    box-shadow:0 10px 40px rgba(0,0,0,.5); width:min(520px,92%); z-index:5; }
+  #dialog h2 { margin:0 0 8px; font-size:16px; }
+  #dialog p { margin:6px 0; font-size:13px; color:var(--muted); }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .row button { min-width:44px; }
+  .suitbtn.red { color:var(--red); }
+
+  .side { display:flex; flex-direction:column; gap:12px; }
+  .box { background:rgba(0,0,0,.25); border-radius:12px; padding:10px 12px; font-size:13px; }
+  .box h3 { margin:0 0 6px; font-size:13px; opacity:.8; font-weight:normal; }
+  #log { height:300px; overflow-y:auto; font-size:12px; line-height:1.6; }
+  #log div.h { color:var(--gold); }
+  #result { font-size:15px; }
+  #result .big { font-size:22px; font-weight:700; color:var(--gold); }
+
+  #table { border:1px solid #c7a86c; container-type:inline-size; }
+  .hand { --span:94cqw; }
+  .seat:not(.me) .hand { --span:18cqw; }
+  header h1, #dialog h2 { font-family:serif; letter-spacing:.09em; }
+  header h1 { color:#f3dca4; font-size:21px; }
+  header button { background:#143f36; color:#fff6de; border-color:#638379; }
+  #dialog { background:#fff8e8; border:3px double #b18a47; }
+  #dialog .sel { color:white; }
+  #dDecl,#dUp,#dOk { background:#165947; color:white; }
+  #info { display:block; }
+  #trickmsg { top:69%; }
+  .seat.me { top:auto!important; bottom:12px; transform:translateX(-50%); }
+  .seat.me .card.chosen { transform:translateY(-14px); }
+  .seat:not(.me) .hand:has(.card:not(.back)) { flex-wrap:wrap; width:18cqw; gap:1px; }
+  .seat:not(.me) .hand .card:not(.back) { width:3.35cqw; max-width:48px; margin:0; }
+  @media(max-width:1060px) { .side { flex-direction:row; flex-wrap:wrap; } .box { flex:1 1 260px; } #log { height:135px; } }
+  @media(max-width:740px) {
+    header { padding:8px; gap:6px; } header h1 { font-size:17px; }
+    header button { padding:5px; font-size:12px; }
+    .wrap { padding:4px; } #table { min-height:660px; }
+    .seat:not(.me) .hand { --size:22px; }
+    .seat .name,.seat .pics,.seat .bidmsg { font-size:11px; padding:2px; }
+    .seat .role { display:block; margin:0; }
+    .seat.me .hand { --size:clamp(44px,11vw,62px); }
+    #dialog { padding:10px; top:48%; width:96%; }
+    .row { gap:4px; } .row button { min-width:33px; padding:7px; }
+    .row .suitbtn { flex:1 1 40%; }
+    .row button.big { font-size:14px; padding:8px; }
+    #trickmsg { font-size:12px; top:71%; }
+    #info { font-size:12px; margin:auto; }
+  }
+
+  #table canvas { display:none; width:100%; height:100%; position:absolute; inset:0; border-radius:18px; }
+  #table.playing canvas { display:block; }
+  #table.playing .hand { display:none; }
+  #table.playing .seat { transform:translate(-50%,-50%); bottom:auto; background:#081d19eb; padding:4px 9px; border-radius:10px; pointer-events:none; white-space:nowrap; }
+  .playing .bidmsg { display:none; }
+  .playing .seat .name,.playing .seat .pics { margin:0; }
+  .playing #trickmsg { top:5%; background:#0a241dee; padding:6px 12px; border-radius:10px; }
+  @media(max-width:740px) {
+    #table.playing { min-height: max(440px,108vw); }
+    .playing #trickmsg { top:6%; }
+    #table.playing .seat { padding:3px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ナポレオン</h1>
+  <button id="newgame">新しく配る</button>
+  <label><input type="checkbox" id="reveal"> 全員の手札を見る</label>
+  <div id="info"></div>
+</header>
+
+<div class="wrap">
+  <div id="table">
+    <div id="trickmsg"></div>
+    <div id="dialog" hidden></div>
+  </div>
+  <div class="side">
+    <div class="box" id="resultbox" hidden><div id="result"></div></div>
+    <div class="box"><h3>経過</h3><div id="log"></div></div>
+  </div>
+</div>
+
+<script type="module">
+import { napoleonTable } from './src/napoleonTable.js';
+const board = napoleonTable(document.getElementById('table'));
+const PACE = 1.8; // ゆっくり
+
+// ================= 定数 =================
+const SUITS = ['S', 'H', 'D', 'C'];
+const SYM = { S: '♠', H: '♥', D: '♦', C: '♣' };
+const SUIT_JA = { S: 'スペード', H: 'ハート', D: 'ダイヤ', C: 'クラブ' };
+const PARTNER = { S: 'C', C: 'S', H: 'D', D: 'H' }; // 同じ色のもう一方
+const RANK_STR = r => ({ 14: 'A', 13: 'K', 12: 'Q', 11: 'J' }[r] ?? String(r));
+const NAMES = ['あなた', 'ハル', 'ミナ', 'ソウ', 'リク'];
+// 座席の位置（%）と、場に出したカードの位置（px, trick 中央基準）
+const SEAT_POS = [[50, 88], [10, 48], [28, 11], [72, 11], [90, 48]];
+const MIN_BID = 13, MAX_BID = 20;
+
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms * PACE));
+
+// ================= 状態 =================
+let G = null;
+let gameId = 0; // 新しく配ったら古い進行を止めるため
+
+function newDeck() {
+  const d = [];
+  for (const s of SUITS) for (let r = 2; r <= 14; r++) d.push({ s, r, id: s + r });
+  d.push({ j: true, s: null, r: 0, id: 'JK' });
+  for (let i = d.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [d[i], d[k]] = [d[k], d[i]]; }
+  return d;
+}
+
+// ================= ルール =================
+const isPic = c => !c.j && c.r >= 10;
+const isMighty = c => !c.j && c.s === 'S' && c.r === 14;
+const isSeiJ = (c, tr) => !c.j && c.r === 11 && c.s === tr;
+const isUraJ = (c, tr) => !c.j && c.r === 11 && c.s === PARTNER[tr];
+const isSpecial = (c, tr) => c.j || isMighty(c) || isSeiJ(c, tr) || isUraJ(c, tr);
+const cardName = c => c.j ? 'ジョーカー' : SYM[c.s] + RANK_STR(c.r);
+
+// 実際に「どのマークとして扱うか」（裏ジャックは2巡目以降は切り札）
+function effSuit(c, t, tr) {
+  if (c.j) return null;
+  if (t > 0 && isUraJ(c, tr)) return tr;
+  return c.s;
+}
+function ledSuit(plays, t, tr, jokerSuit) {
+  if (!plays.length) return null;
+  const c = plays[0].c;
+  return c.j ? jokerSuit : effSuit(c, t, tr);
+}
+function power(c, t, tr, led) {
+  if (t === 0) { // 最初の1巡は特殊札なし。ジョーカーは最弱
+    if (c.j) return -1;
+    if (c.s === tr) return 100 + c.r;
+    return c.s === led ? c.r : 0;
+  }
+  if (isMighty(c)) return 1000;
+  if (c.j) return 900;
+  if (isSeiJ(c, tr)) return 800;
+  if (isUraJ(c, tr)) return 700;
+  if (c.s === tr) return 100 + c.r;
+  return c.s === led ? c.r : 0;
+}
+// partial=true のときは途中経過（セイム2は5枚そろってから）
+function trickWinner(plays, t, tr, jokerSuit, partial = false) {
+  const led = ledSuit(plays, t, tr, jokerSuit);
+  if (!partial && t > 0 && plays.length === 5) {
+    const s0 = plays[0].c.s;
+    const same = plays.every(({ c }) => !c.j && c.s === s0 && !isSpecial(c, tr));
+    const two = plays.find(({ c }) => c.r === 2);
+    if (same && two) return { p: two.p, same2: true };
+  }
+  let best = plays[0], bp = power(best.c, t, tr, led);
+  for (const pl of plays.slice(1)) { const v = power(pl.c, t, tr, led); if (v > bp) { best = pl; bp = v; } }
+  return { p: best.p, power: bp };
+}
+function legal(hand, plays, t, tr, jokerSuit) {
+  if (!plays.length) return hand.slice();
+  const led = ledSuit(plays, t, tr, jokerSuit);
+  const follow = hand.filter(c => !c.j && effSuit(c, t, tr) === led);
+  return follow.length ? hand.filter(c => c.j || effSuit(c, t, tr) === led) : hand.slice();
+}
+
+// ================= CPU =================
+// 手札の強さから、何枚まで取れそうかを見積もる
+function estimate(hand, tr) {
+  let v = 0;
+  for (const c of hand) {
+    if (isMighty(c)) v += 1.0;
+    else if (c.j) v += 0.9;
+    else if (isSeiJ(c, tr)) v += 0.9;
+    else if (isUraJ(c, tr)) v += 0.8;
+    else if (c.s === tr) v += c.r === 14 ? 0.7 : c.r === 13 ? 0.5 : c.r === 12 ? 0.4 : 0.25;
+    else if (c.r === 14) v += 0.4;
+  }
+  return 9 + v * 1.6;
+}
+function cpuBestSuit(hand) {
+  let best = 'S', bv = -1;
+  for (const s of SUITS) { const v = estimate(hand, s); if (v > bv) { bv = v; best = s; } }
+  return { s: best, est: bv };
+}
+function cpuBid(p) {
+  const { s, est } = cpuBestSuit(G.hands[p]);
+  const limit = Math.floor(est + G.aggr[p]);
+  const need = G.bid ? G.bid.n + 1 : MIN_BID;
+  return limit >= need && need <= MAX_BID ? { n: need, s } : { pass: true };
+}
+// 捨て札・場に出すときの「惜しさ」（小さいほど手放しやすい）
+function cost(c, t, tr) {
+  if (c.j) return 95;
+  if (t > 0 && isSpecial(c, tr)) return 90 + power(c, t, tr, null) / 100;
+  if (isMighty(c)) return 92;
+  if (c.s === tr) return 40 + c.r;
+  if (isPic(c)) return 20 + c.r;
+  return c.r;
+}
+const cheapest = (list, t, tr) => list.slice().sort((a, b) => cost(a, t, tr) - cost(b, t, tr))[0];
+
+function cpuDiscard(hand, tr) {
+  // 切り札・絵札を残し、短いマークから捨てる（マークを切らすと切り札で取れる）
+  const cnt = {}; for (const c of hand) if (!c.j) cnt[c.s] = (cnt[c.s] || 0) + 1;
+  return hand.slice().sort((a, b) => {
+    const ka = cost(a, 1, tr) * 3 + (a.j ? 99 : cnt[a.s]);
+    const kb = cost(b, 1, tr) * 3 + (b.j ? 99 : cnt[b.s]);
+    return ka - kb;
+  }).slice(0, 3);
+}
+function cpuAdjutant(hand, discards, tr) {
+  const has = c => hand.concat(discards).some(h => h.id === c.id);
+  const want = [{ s: 'S', r: 14 }, { j: true }, { s: tr, r: 11 }, { s: PARTNER[tr], r: 11 },
+    { s: tr, r: 14 }, { s: tr, r: 13 }, { s: tr, r: 12 }, ...SUITS.filter(s => s !== tr).map(s => ({ s, r: 14 }))];
+  for (const w of want) { const c = w.j ? { j: true, id: 'JK' } : { ...w, id: w.s + w.r }; if (!has(c)) return c; }
+  return { s: tr, r: 10, id: tr + 10 };
+}
+// p から見て q が味方とわかっているか
+function knownFriend(p, q) {
+  if (p === q) return true;
+  const { nap, adj, adjRevealed } = G;
+  if (p === nap) return adjRevealed && q === adj;
+  if (p === adj) return q === nap;
+  // 連合軍：ナポレオンは敵。副官が判明したら残りは味方
+  if (q === nap) return false;
+  return adjRevealed && q !== adj;
+}
+function cpuPlay(p, plays, t) {
+  const tr = G.trump, hand = G.hands[p];
+  const L = legal(hand, plays, t, tr, G.jokerSuit);
+  const napSide = p === G.nap || p === G.adj;
+  if (!plays.length) {
+    const nonTrumpA = L.filter(c => !c.j && c.s !== tr && c.r === 14 && !isMighty(c));
+    if (p === G.nap && t > 0) {
+      const sp = L.filter(c => isSpecial(c, tr)).sort((a, b) => power(b, t, tr, null) - power(a, t, tr, null));
+      if (sp.length) return sp[0];
+      const hiTrump = L.filter(c => c.s === tr && c.r >= 13);
+      if (hiTrump.length) return hiTrump[0];
+    }
+    if (nonTrumpA.length) return nonTrumpA[0];
+    const plain = L.filter(c => !c.j && !isPic(c) && c.s !== tr);
+    return cheapest(plain.length ? plain : L, t, tr);
+  }
+  const cur = trickWinner(plays, t, tr, G.jokerSuit, true);
+  const pics = plays.filter(x => isPic(x.c)).length;
+  const last = plays.length === 4;
+  const friendWin = knownFriend(p, cur.p);
+  if (friendWin) {
+    const safe = last || cur.power >= 700;
+    if (safe) { // 味方が取る巡には絵札を渡す
+      const feed = L.filter(c => isPic(c) && !(t > 0 && isSpecial(c, tr))).sort((a, b) => b.r - a.r);
+      if (feed.length) return feed[0];
+    }
+    return cheapest(L, t, tr);
+  }
+  const winners = L.filter(c => trickWinner([...plays, { p, c }], t, tr, G.jokerSuit, true).p === p);
+  const want = pics > 0 || L.some(isPic) && last || (napSide && t >= 7);
+  if (want && winners.length) return cheapest(winners, t, tr);
+  // 取れないときは絵札をなるべく出さない
+  const plain = L.filter(c => !isPic(c));
+  return cheapest(plain.length ? plain : L, t, tr);
+}
+function chooseJokerSuit(p) {
+  if (p === G.nap || p === G.adj) return G.trump;
+  const cnt = {}; for (const c of G.hands[p]) if (!c.j && c.s !== G.trump) cnt[c.s] = (cnt[c.s] || 0) + 1;
+  return Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0] ?? SUITS.find(s => s !== G.trump);
+}
+
+// ================= 描画 =================
+function cardEl(c, opts = {}) {
+  const el = document.createElement('img');
+  const file = opts.back ? 'back' : c.j ? 'joker-black' : RANK_STR(c.r) + c.s;
+  el.src = './cards/' + file + '.svg';
+  el.draggable = false;
+  el.alt = opts.back ? '裏面' : cardName(c);
+  el.title = el.alt;
+  el.className = opts.back ? 'card back' : 'card';
+  if (!opts.back && G.adjCard?.id === c.id) el.classList.add('adjmark');
+  return el;
+}
+function sortHand(h) {
+  const order = { S: 0, H: 1, C: 2, D: 3 };
+  return h.sort((a, b) => (a.j ? 9 : order[a.s]) - (b.j ? 9 : order[b.s]) || b.r - a.r);
+}
+function renderSeats() {
+  document.querySelectorAll('.seat').forEach(e => e.remove());
+  const reveal = $('reveal').checked || G.phase === 'end';
+  for (let p = 0; p < 5; p++) {
+    const el = document.createElement('div');
+    el.className = 'seat' + (p === 0 && !['play','end'].includes(G.phase) ? ' me' : '') + (G.turn === p ? ' turn' : '');
+    el.style.left = SEAT_POS[p][0] + '%'; el.style.top = SEAT_POS[p][1] + '%';
+    let role = '';
+    if (G.nap === p) role = '👑ナポレオン';
+    else if (G.adj === p && (G.adjRevealed || G.phase === 'end' || p === 0)) role = '🛡副官';
+    el.innerHTML = `<div class="bidmsg">${G.bidMsg[p] ?? ''}</div><div class="name">${NAMES[p]}<span class="role">${role}</span></div>`;
+    const hand = document.createElement('div'); hand.className = 'hand';
+    hand.style.setProperty('--gaps', Math.max(1, G.hands[p].length - 1));
+    for (const c of (G.phase === 'play' || G.phase === 'end' ? [] : G.hands[p])) {
+      const show = p === 0 || reveal;
+      const ce = cardEl(c, { back: !show });
+      if (p === 0 && G.discardPick) {
+        ce.classList.add('pick');
+        if (G.discardPick.has(c.id)) ce.classList.add('chosen');
+        ce.onclick = () => { G.discardPick.has(c.id) ? G.discardPick.delete(c.id) : G.discardPick.size < 3 && G.discardPick.add(c.id); renderSeats(); G.onDiscardChange?.(); };
+      }
+      hand.appendChild(ce);
+    }
+    if (G.phase !== 'play' && G.phase !== 'end') el.appendChild(hand);
+    if (G.phase === 'play' || G.phase === 'end') {
+      const d = document.createElement('div'); d.className = 'pics'; d.textContent = `取った絵札 ${G.caps[p]}`; el.appendChild(d);
+    }
+    $('table').appendChild(el);
+  }
+  if (G.phase === 'play' || G.phase === 'end') board.labels();
+  const b = G.bid ? `${SYM[G.bid.s]}${G.bid.n}（${NAMES[G.bid.p]}）` : 'なし';
+  const adj = G.adjCard ? cardName(G.adjCard) : '—';
+  const napPics = G.nap >= 0 ? napSidePics() : 0;
+  $('info').innerHTML = `宣言 <b>${b}</b>　副官の札 <b>${adj}</b>` + (G.phase === 'play' || G.phase === 'end' ? `　ナポレオン軍 <b>${napPics}</b> / ${G.bid.n}` : '');
+}
+function log(text, cls = '') {
+  const d = document.createElement('div'); d.textContent = text; if (cls) d.className = cls;
+  $('log').prepend(d);
+}
+const napSidePics = () => G.caps[G.nap] + (G.adj >= 0 && G.adj !== G.nap ? G.caps[G.adj] : 0);
+
+// ================= ダイアログ =================
+const dialog = $('dialog');
+function showDialog(html) { dialog.innerHTML = html; dialog.hidden = false; }
+function hideDialog() { dialog.hidden = true; dialog.innerHTML = ''; }
+const suitButtons = cur => SUITS.map(s => `<button class="suitbtn ${s === 'H' || s === 'D' ? 'red' : ''} ${s === cur ? 'sel' : ''}" data-s="${s}">${SYM[s]} ${SUIT_JA[s]}</button>`).join('');
+
+// 最初の宣言：枚数とマークをマウスで、または「言わない」
+function humanFirstBid() {
+  return new Promise(resolve => {
+    const min = G.bid ? G.bid.n + 1 : MIN_BID;
+    if (min > MAX_BID) return resolve({ pass: true });
+    let n = null, s = cpuBestSuit(G.hands[0]).s;
+    const draw = () => {
+      showDialog(`<h2>あなたの宣言</h2>
+        <p>${G.bid ? `いまの宣言は ${SYM[G.bid.s]}${G.bid.n}（${NAMES[G.bid.p]}）。` : ''}絵札（10〜A）の目標枚数と切り札を選んでください。副官が決まると10巡を自動で進めます。</p>
+        <div class="row">${Array.from({ length: MAX_BID - min + 1 }, (_, i) => min + i).map(k => `<button data-n="${k}" class="${k === n ? 'sel' : ''}">${k}</button>`).join('')}</div>
+        <div class="row">${suitButtons(s)}</div>
+        <div class="row"><button class="big" id="dDecl" ${n ? '' : 'disabled'}>${n ? SYM[s] + n + ' で宣言' : '枚数を選んでください'}</button>
+        <button class="big" id="dPass">言わない</button></div>`);
+      dialog.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+      dialog.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s = b.dataset.s; draw(); });
+      $('dDecl').onclick = () => { hideDialog(); resolve({ n, s }); };
+      $('dPass').onclick = () => { hideDialog(); resolve({ pass: true }); };
+    };
+    draw();
+  });
+}
+// 2周目以降：上げる・降りる
+function humanRaise() {
+  return new Promise(resolve => {
+    const n = G.bid.n + 1;
+    if (n > MAX_BID) return resolve({ pass: true });
+    let s = G.mySuit;
+    const finish = r => { hideDialog(); resolve(r); };
+    const draw = () => {
+      showDialog(`<h2>${NAMES[G.bid.p]} が ${SYM[G.bid.s]}${G.bid.n} と宣言しました</h2>
+        <p>上げるなら ${n} 枚。</p>
+        <div class="row">${suitButtons(s)}</div>
+        <div class="row"><button class="big" id="dUp">${SYM[s]}${n} に上げる</button><button class="big" id="dPass">降りる</button></div>`);
+      dialog.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s = b.dataset.s; draw(); });
+      $('dUp').onclick = () => finish({ n, s });
+      $('dPass').onclick = () => finish({ pass: true });
+    };
+    draw();
+  });
+}
+function humanDiscard() {
+  return new Promise(resolve => {
+    G.discardPick = new Set();
+    const draw = () => {
+      const k = G.discardPick.size;
+      showDialog(`<h2>伏せ札3枚を受け取りました</h2><p>手札から捨てる3枚をクリックしてください（${k}/3）。捨てた絵札は誰のものにもなりません。</p>
+        <div class="row"><button class="big" id="dOk" ${k === 3 ? '' : 'disabled'}>この3枚を捨てる</button><button id="dAuto">おまかせ</button></div>`);
+      dialog.style.top = '30%';
+      $('dOk').onclick = () => done([...G.discardPick]);
+      $('dAuto').onclick = () => done(cpuDiscard(G.hands[0], G.trump).map(c => c.id));
+    };
+    const done = ids => { G.discardPick = null; G.onDiscardChange = null; dialog.style.top = ''; hideDialog(); resolve(ids); };
+    G.onDiscardChange = draw;
+    draw(); renderSeats();
+  });
+}
+function humanAdjutant() {
+  return new Promise(resolve => {
+    let pick = null, s = null;
+    const draw = () => {
+      const mine = pick && (G.hands[0].some(c => c.id === pick.id) || G.discards.some(c => c.id === pick.id));
+      showDialog(`<h2>副官の札を指定</h2><p>指定した札を持っている人が副官（味方）になります。場に出るまで誰かはわかりません。</p>
+        <div class="row"><button id="dJoker" class="${pick?.j ? 'sel' : ''}">🃏 ジョーカー</button></div>
+        <div class="row">${suitButtons(s)}</div>
+        <div class="row">${[14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2].map(r => `<button data-r="${r}" ${s ? '' : 'disabled'} class="${pick && !pick.j && pick.r === r ? 'sel' : ''}">${RANK_STR(r)}</button>`).join('')}</div>
+        <p>${pick ? '指定：' + cardName(pick) + (isMighty(pick) ? '（マイティ）' : isSeiJ(pick, G.trump) ? '（正ジャック）' : isUraJ(pick, G.trump) ? '（裏ジャック）' : '') + (mine ? '　※自分の手札か捨て札なので、ひとりで戦います' : '') : '　'}</p>
+        <div class="row"><button class="big" id="dOk" ${pick ? '' : 'disabled'}>決定</button><button id="dAuto">おまかせ</button></div>`);
+      $('dJoker').onclick = () => { pick = { j: true, id: 'JK' }; s = null; draw(); };
+      dialog.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { s = b.dataset.s; pick = null; draw(); });
+      dialog.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { pick = { s, r: +b.dataset.r, id: s + b.dataset.r }; draw(); });
+      $('dOk').onclick = () => { hideDialog(); resolve(pick); };
+      $('dAuto').onclick = () => { hideDialog(); resolve(cpuAdjutant(G.hands[0], G.discards, G.trump)); };
+    };
+    draw();
+  });
+}
+
+// ================= 進行 =================
+async function game() {
+  const my = ++gameId;
+  const alive = () => my === gameId;
+  dialog.style.top = '';
+  hideDialog(); $('log').innerHTML = ''; $('resultbox').hidden = true; $('result').replaceChildren(); board.stop(); $('trickmsg').textContent = '';
+
+  // ---- 配る＆宣言（全員が言わなければ配り直し）----
+  for (;;) {
+    const deck = newDeck();
+    G = { phase: 'bid', hands: [0, 1, 2, 3, 4].map(i => sortHand(deck.slice(i * 10, i * 10 + 10))), kitty: deck.slice(50),
+      bid: null, bidMsg: {}, nap: -1, adj: -1, adjCard: null, adjRevealed: false, trump: null, caps: [0, 0, 0, 0, 0], turn: -1,
+      aggr: [0, 1, 2, 3, 4].map(() => Math.random() * 1.6 - 0.6), mySuit: 'S', discards: [] };
+    log('カードを配りました', 'h');
+    renderSeats();
+    const active = new Set([0, 1, 2, 3, 4]);
+    const spoke = new Set();
+    let turn = Math.floor(Math.random() * 5);
+    while (alive()) {
+      if (G.bid && active.size === 1 && active.has(G.bid.p)) break;
+      if (!active.size) break;
+      if (!active.has(turn) || (G.bid && G.bid.p === turn)) { turn = (turn + 1) % 5; continue; }
+      G.turn = turn; renderSeats();
+      let act;
+      if (turn === 0) act = spoke.has(0) ? await humanRaise() : await humanFirstBid();
+      else { await sleep(700); if (!alive()) return; act = cpuBid(turn); }
+      if (!alive()) return;
+      spoke.add(turn);
+      if (act.pass) { active.delete(turn); G.bidMsg[turn] = spoke.size && G.bid ? '降りる' : '言わない'; log(`${NAMES[turn]}：${G.bidMsg[turn]}`); }
+      else {
+        G.bid = { ...act, p: turn }; G.bidMsg[turn] = SYM[act.s] + act.n;
+        if (turn === 0) G.mySuit = act.s;
+        log(`${NAMES[turn]}：${SUIT_JA[act.s]} ${act.n}枚`);
+      }
+      renderSeats();
+      turn = (turn + 1) % 5;
+    }
+    if (!alive()) return;
+    if (G.bid) break;
+    log('誰も宣言しなかったので配り直します', 'h');
+    await sleep(1200);
+    if (!alive()) return;
+  }
+
+  // ---- ナポレオン決定・伏せ札・副官 ----
+  G.nap = G.bid.p; G.trump = G.bid.s; G.turn = G.nap; G.phase = 'nap';
+  log(`👑 ナポレオンは ${NAMES[G.nap]}（${SUIT_JA[G.trump]} ${G.bid.n}枚）`, 'h');
+  G.hands[G.nap] = sortHand(G.hands[G.nap].concat(G.kitty));
+  renderSeats();
+  let discardIds;
+  if (G.nap === 0) discardIds = await humanDiscard();
+  else { await sleep(900); if (!alive()) return; discardIds = cpuDiscard(G.hands[G.nap], G.trump).map(c => c.id); }
+  if (!alive()) return;
+  G.discards = G.hands[G.nap].filter(c => discardIds.includes(c.id));
+  G.hands[G.nap] = G.hands[G.nap].filter(c => !discardIds.includes(c.id));
+  if (G.nap === 0) log('捨て札：' + G.discards.map(cardName).join(' '));
+  renderSeats();
+  G.adjCard = G.nap === 0 ? await humanAdjutant() : cpuAdjutant(G.hands[G.nap], G.discards, G.trump);
+  if (!alive()) return;
+  G.adj = G.hands.findIndex(h => h.some(c => c.id === G.adjCard.id));
+  if (G.adj === G.nap) G.adj = -1;
+  log(`副官の札：${cardName(G.adjCard)}`, 'h');
+  if (G.adj === 0) log('あなたが副官です（まだ誰も知りません）');
+
+  // ---- 後半：自動で10巡 ----
+  G.phase = 'play'; G.bidMsg = {};
+  board.start(G.hands, $('reveal').checked);
+  let leader = G.nap;
+  for (let t = 0; t < 10; t++) {
+    const plays = []; G.jokerSuit = null;
+    $('trickmsg').textContent = `${t + 1}巡目` + (t === 0 ? '（特殊札なし）' : '');
+    for (let k = 0; k < 5; k++) {
+      const p = (leader + k) % 5;
+      G.turn = p; renderSeats();
+      await sleep(650);
+      if (!alive()) return;
+      const c = cpuPlay(p, plays, t);
+      G.hands[p] = G.hands[p].filter(h => h !== c);
+      if (k === 0 && c.j) { G.jokerSuit = chooseJokerSuit(p); log(`${NAMES[p]}：ジョーカーで ${SUIT_JA[G.jokerSuit]} を指定`); }
+      plays.push({ p, c });
+      if (G.adjCard && (c.j ? G.adjCard.j : c.id === G.adjCard.id) && !G.adjRevealed && G.adj >= 0) {
+        G.adjRevealed = true; log(`🛡 ${cardName(c)} が出た！副官は ${NAMES[p]}`, 'h');
+      }
+      board.play(p,c,G.hands[p],$('reveal').checked,PACE);
+      renderSeats();
+    }
+    const w = trickWinner(plays, t, G.trump, G.jokerSuit);
+    const got = plays.filter(x => isPic(x.c)).length;
+    G.caps[w.p] += got;
+
+    const wc = plays.find(x => x.p === w.p).c;
+    $('trickmsg').textContent = `${NAMES[w.p]} が ${cardName(wc)}${w.same2 ? '（セイム2）' : ''} で取った　絵札 ${got}枚`;
+    log(`${t + 1}巡目：${plays.map(x => cardName(x.c)).join(' ')} → ${NAMES[w.p]}（絵札${got}）${w.same2 ? ' セイム2' : ''}`);
+    G.turn = -1; renderSeats();
+    await sleep(1050);
+    if (!alive()) return;
+    board.collect(plays,w.p,isPic,PACE);
+    await sleep(600);
+    if (!alive()) return;
+    board.clear(plays,isPic);
+    if (!alive()) return;
+    leader = w.p;
+  }
+
+  // ---- 結果 ----
+  G.phase = 'end'; G.turn = -1; renderSeats();
+  const pics = napSidePics(), ok = pics >= G.bid.n;
+  const meSide = (0 === G.nap || 0 === G.adj) ? 'N' : 'C';
+  const youWin = (meSide === 'N') === ok;
+  const discPics = G.discards.filter(isPic).length;
+  $('result').innerHTML = `<div class="big">${ok ? 'ナポレオン軍の勝ち' : '連合軍の勝ち'}</div>
+    <div>宣言 ${SYM[G.bid.s]}${G.bid.n} に対して ${pics} 枚</div>
+    <div>ナポレオン：${NAMES[G.nap]}　副官：${G.adj >= 0 ? NAMES[G.adj] : 'なし（ひとり）'}</div>
+    ${discPics ? `<div>捨て札の絵札 ${discPics} 枚</div>` : ''}
+    <div style="margin-top:6px">あなたは${meSide === 'N' ? 'ナポレオン軍' : '連合軍'}：<b>${youWin ? '勝ち 🎉' : '負け'}</b></div>`;
+  $('resultbox').hidden = false;
+  $('trickmsg').textContent = (youWin ? 'あなたの勝ち' : 'あなたの負け') + '　' + pics + ' / ' + G.bid.n + '枚';
+  $('result').insertAdjacentHTML('beforeend','<button id="again">もう一度遊ぶ</button>');
+  $('again').onclick = game;
+  log(ok ? 'ナポレオン軍の勝ち' : '連合軍の勝ち', 'h');
+}
+
+$('newgame').onclick = game;
+$('reveal').onchange = () => {
+  if (G.phase === 'play') board.hands(G.hands,$('reveal').checked);
+  renderSeats();
+};
+
+game();
+</script>
+</body>
+</html>

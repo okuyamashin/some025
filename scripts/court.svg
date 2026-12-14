@@ -1,0 +1,29 @@
+ <g id="curl" fill="url(#hair)" stroke="#522818" stroke-width="2.5">
+  <path d="M0 0C15 45-51 42-49 78C-48 110-3 104-10 81C-13 68-33 71-29 84C-34 74-24 65-9 58Q26 42 21 2Z"/>
+  <path d="M8 10C10 48-58 59-37 89Q-28 100-17 88M12 31C4 53-41 59-35 80" fill="none" stroke="#a65b1c" stroke-width="2"/>
+ </g>
+ <g id="half" stroke="#29191a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+  {{background}}
+  {{neck}}
+  {{body}}
+  <g transform="{{pose}}">
+  {{portrait}}
+  {{hat}}
+  <!-- Staff and glove -->
+  </g>
+  <g transform="{{arm}}">
+  {{staff}}
+  {{hand}}
+  {{cuff}}
+  </g>
+ </g>
+ <g id="band">
+  <path d="M-270-39H270V39H-270Z" fill="url(#gold)" stroke="#321b19" stroke-width="4"/>
+  <path d="M-270-29H270V29H-270Z" fill="#fff0ce" stroke="#783d21" stroke-width="2"/>
+  <use xlink:href="#pip" transform="translate(-161) scale(.73)"/>
+  <use xlink:href="#pip" transform="translate(-80) scale(.73)"/>
+  <path fill="url(#red)" stroke="#c98a35" stroke-width="4" d="M-24 0L0-24 24 0 0 24Z"/>
+  <path fill="url(#gold)" d="M-11 0L0-13 11 0 0 13Z"/>
+  <path id="dot" fill="#be812d" d="M-40-7l5 7-5 7-5-7Z"/>
+  <use xlink:href="#dot" x="-80"/><use xlink:href="#dot" x="-161"/>
+ </g>

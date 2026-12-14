@@ -1,0 +1,16 @@
+<path fill="url(#skin)" d="M234 122L337 110Q354 126 350 150Q346 161 365 176Q369 181 354 184L357 193 354 197 355 201 350 206Q353 222 337 222Q309 218 285 195L262 191Z"/>
+<path fill="#b56649" stroke="none" opacity=".36" d="M273 164Q302 123 344 126L333 115H266ZM297 177Q311 190 333 176Z"/>
+<g stroke="none" fill="#472118">
+ <path d="M300 149Q317 130 344 145Q320 139 300 149ZM304 151Q317 159 324 153L343 155Q323 177 304 151Z"/>
+ <path fill="ivory" d="M314 157L327 156Q323 161 328 165Z"/>
+ <path d="M301 149Q308 158 318 158L311 161ZM316 169L328 168 323 170Z"/>
+ <path fill="#a41028" d="M333 194L348 190 357 193 353 197 356 200Q346 207 333 194Z"/>
+</g>
+<path fill="none" stroke-width="1.7" d="M311 152Q325 145 339 152M344 184Q348 180 354 184M335 195L354 197"/>
+<path fill="url(#hair)" d="M312 114C306 167 237 149 260 208C288 278 186 247 212 307C136 287 181 231 202 215Q159 188 228 111Z"/>
+<path fill="none" stroke="#773512" stroke-width="2.4" d="M294 129C177 175 303 220 214 251Q174 268 202 297M271 132C164 190 276 221 204 244M256 139Q202 169 212 212"/>
+<use xlink:href="#curl" transform="translate(287 136) scale(1 .85)"/>
+<use xlink:href="#curl" transform="translate(232 209) rotate(6) scale(.78)"/>
+<circle cx="278" cy="186" r="7" fill="ivory" stroke="#b68532"/>
+<path fill="url(#red)" stroke="url(#gold)" stroke-width="4" d="M278 193Q252 222 278 229Q303 222 278 193Z"/>
+{{braid}}

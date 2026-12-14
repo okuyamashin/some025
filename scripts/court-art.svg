@@ -1,0 +1,7 @@
+  <use xlink:href="#half"/><use xlink:href="#half" transform="rotate(180 300 450)"/>
+  <g transform="translate(300 450) rotate(-27.47)">
+   <use xlink:href="#band"/>
+   <use xlink:href="#pip" transform="translate(161) rotate(180) scale(.73)"/>
+   <use xlink:href="#pip" transform="translate(80) rotate(180) scale(.73)"/>
+   <use xlink:href="#dot" x="80"/><use xlink:href="#dot" x="160"/><use xlink:href="#dot" x="241"/>
+  </g>

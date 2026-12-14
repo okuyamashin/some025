@@ -1,0 +1,13 @@
+  <path fill="#1c1e28" d="M75 575Q84 376 142 323Q163 297 244 268L341 264Q388 273 420 320L480 313 505 353Z"/>
+  <path fill="url(#red)" d="M162 307L241 274 346 274 401 306 283 466 206 505Q252 374 162 307Z"/>
+  <path fill="#191b25" stroke="url(#gold)" stroke-width="7" d="M192 294Q270 371 230 502L263 480Q309 357 224 281ZM373 284L296 466 342 438 404 300Z"/>
+  <g fill="url(#gold)" stroke="none">
+   <use xlink:href="#sprig" transform="translate(142 476) rotate(15) scale(1.18 1.36)"/>
+   <use xlink:href="#lily" transform="translate(307 367) rotate(9)"/>
+   <use xlink:href="#lily" transform="translate(302 416) rotate(9) scale(.8)"/>
+   <use xlink:href="#lily" transform="translate(382 378) rotate(24) scale(.7)"/>
+  </g>
+  <path fill="url(#gold)" d="M232 256Q287 281 342 250L360 279Q294 333 215 284Z"/>
+  <path fill="#1e1e27" d="M230 266Q286 295 346 260L351 273Q290 316 222 279Z" stroke="none"/>
+  <path fill="url(#red)" d="M274 283L288 270 302 283 288 298Z" stroke="#fcd373"/>
+  {{trim}}

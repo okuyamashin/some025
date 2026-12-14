@@ -1,0 +1,10 @@
+  <!-- Profile -->
+  <path fill="url(#skin)" d="M239 123L346 112Q371 133 365 152L362 161Q368 176 {{nose}}Q385 193 366 195L369 205 364 210 367 215 360 220Q367 239 348 240L309 231L278 198L239 197Z"/>
+  <path fill="#e5af77" stroke="none" d="M272 175Q300 123 355 129L345 117 247 134 260 199 302 229 286 199Z"/>
+  <path d="M{{brow}} 359 149Q344 145 319 154ZM326 166Q340 151 357 158L350 161Q341 174 326 166Z" stroke-width="1.5"/>
+  <path d="M330 165L342 160Q339 164 343 168Z" fill="white" stroke="none"/>
+  <path d="M334 172L350 174M355 159L360 179M354 193Q357 189 365 195M349 208L359 206 365 209 356 212ZM354 219H361" fill="none" stroke-width="2"/>
+  <use xlink:href="#curl" transform="translate(235 143) rotate(6) scale(.88)"/>
+  <use xlink:href="#curl" transform="translate(264 133) rotate(-7) scale(.96)"/>
+  <use xlink:href="#curl" transform="translate(291 126) rotate(9) scale(1 .74)"/>
+  <use xlink:href="#curl" transform="translate(239 102) scale(.89 .82)"/>

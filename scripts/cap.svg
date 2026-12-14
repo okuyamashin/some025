@@ -1,0 +1,7 @@
+  <path fill="url(#red)" d="M171 51L388 50 351 119Q292 115 224 154Z"/>
+  <path fill="url(#gold)" d="M215 139Q280 100 357 104L353 121Q281 118 224 157ZM220 56L251 121 261 116 237 56ZM329 55L321 103 331 102 345 55Z"/>
+  <g fill="url(#gold)" stroke="none">
+   <use xlink:href="#lily" transform="translate(285 100) rotate(-10) scale(.95)"/>
+   <use xlink:href="#lily" transform="translate(226 110) rotate(-27) scale(.6 .85)"/>
+   <use xlink:href="#lily" transform="translate(350 95) rotate(18) scale(.56 .8)"/>
+  </g>
