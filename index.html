@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3D Card Table</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="ui">
+      <div class="buttons">
+        <button data-action="deal">配る</button>
+        <button data-action="play">各自1枚出す</button>
+        <button data-action="gather">集めてシャッフル</button>
+        <button data-action="view">視点リセット</button>
+      </div>
+      <p class="help">
+        ドラッグ: 視点を回す ／ ホイール: ズーム ／
+        カードをドラッグ: 動かす（ドラッグ中ホイールで回転） ／ カードをクリック: 裏返す
+      </p>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
